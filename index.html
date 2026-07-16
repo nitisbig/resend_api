@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscribe</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f4f4f5;
+    }
+    .card {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      width: 320px;
+    }
+    h2 { margin: 0 0 1rem; }
+    input {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      box-sizing: border-box;
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 8px;
+      background: #6366f1;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #status { margin-top: 0.75rem; font-size: 0.9rem; min-height: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Subscribe</h2>
+    <input type="email" id="email" placeholder="you@example.com" required>
+    <button id="subscribeBtn">Subscribe</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('subscribeBtn');
+    const emailInput = document.getElementById('email');
+    const status = document.getElementById('status');
+
+    btn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        status.style.color = '#dc2626';
+        status.textContent = 'Please enter an email.';
+        return;
+      }
+
+      btn.disabled = true;
+      status.style.color = '#71717a';
+      status.textContent = 'Sending...';
+
+      try {
+        const res = await fetch('/api/v1/resend/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          status.style.color = '#16a34a';
+          status.textContent = 'Thanks for subscribing! Check your inbox.';
+          emailInput.value = '';
+        } else {
+          status.style.color = '#dc2626';
+          status.textContent = data.error?.message || data.error || 'Something went wrong.';
+        }
+      } catch (err) {
+        status.style.color = '#dc2626';
+        status.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // allow Enter key to submit
+    emailInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btn.click();
+    });
+  </script>
+</body>
+</html>
